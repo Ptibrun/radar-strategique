@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar stratégique</title>
+<meta name="claude:search" content="Présentation interactive en plein écran pour un exposé de management sur la façon dont une entreprise repère les menaces et les opportunités de son environnement. On avance diapo par diapo et on clique sur les éléments pour les révéler, avec deux quiz, la veille, le PESTEL et la matrice SWOT. Fond violet brillant façon radar, avec bannière cookies, politique de confidentialité et sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#13052f;--ink:#f7f1ff;--mut:#cdbdf2;--o:#5cf2b0;--m:#ff5c8a;--g:#ffd66b;--v:#8b5cf6;--line:rgba(255,255,255,.16);--hd:Unbounded,"Arial Black",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(14px,.55vw + .75vh,44px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:1rem/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);line-height:1.08;margin:0 0 .6em;font-weight:700}
+h2{font-size:2.1rem;background:linear-gradient(100deg,#fff 20%,#e4ccff 38%,#fff 50%,#c9b2ff 62%,#fff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 7s linear infinite}
+p{margin:0 0 .8em;max-width:62ch}
+a{color:var(--g)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+@keyframes sh{to{background-position:-250% 0}}
+@keyframes pop{from{opacity:0;transform:translateY(.4rem)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.sky{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 80% -10%,#5b21b6 0,transparent 55%),radial-gradient(90% 80% at -10% 110%,#86198f 0,transparent 55%),radial-gradient(70% 60% at 50% 50%,#2e1065 0,transparent 70%),linear-gradient(160deg,#1e0a4a,#13052f 60%,#0d0322)}
+.sky::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 34%,#fff6 50%,transparent 51%),radial-gradient(1.4px 1.4px at 38% 76%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 82%,#fff5 50%,transparent 51%),radial-gradient(1.2px 1.2px at 56% 12%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 22% 58%,#fff5 50%,transparent 51%);background-size:340px 340px}
+.orb{position:absolute;border-radius:50%;opacity:.55}
+.orb.a{width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#a855f7aa,transparent 65%);animation:fl 18s ease-in-out infinite alternate}
+.orb.b{width:40vmax;height:40vmax;right:-10vmax;bottom:-16vmax;background:radial-gradient(circle,#ec4899 0,#ec489900 62%);opacity:.32;animation:fl 22s ease-in-out infinite alternate-reverse}
+.orb.c{width:28vmax;height:28vmax;left:46%;top:30%;background:radial-gradient(circle,#6366f188,transparent 65%);animation:fl 26s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+</style>
+<div class="sky" aria-hidden="true"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+
+<style>
+#top,#bot{position:fixed;left:0;right:0;z-index:5;display:flex;align-items:center;gap:.8rem;padding:0 max(2.5vw,12px)}
+#top{top:0;height:3.6rem;background:linear-gradient(#13052fcc,#13052f00)}
+#bot{bottom:0;height:4.2rem;background:linear-gradient(#13052f00,#13052fdd)}
+.brand{display:flex;align-items:center;gap:.5rem;font-family:var(--hd);font-weight:700;font-size:.9rem;white-space:nowrap}
+#part{flex:1;text-align:center;color:var(--mut);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{border:1px solid var(--line);background:#ffffff12;border-radius:99px;padding:.35rem .9rem;font-size:.85rem;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer}
+#who{cursor:default;border-color:var(--g);color:var(--g);font-weight:600}
+#clock{font-variant-numeric:tabular-nums}
+#clock.late{color:var(--g)}#clock.over{color:var(--m)}
+.nb{min-width:44px;min-height:44px;border-radius:99px;border:1px solid var(--line);background:#ffffff12;cursor:pointer;display:grid;place-items:center;font-size:1.1rem;padding:0 .8rem}
+.nb:hover,.pill:hover{background:#ffffff22}
+.nb.go{background:linear-gradient(135deg,#a78bfa,#7c3aed);border-color:#c4b5fd;box-shadow:0 0 1.4rem #8b5cf688}
+#prog{flex:1;height:.4rem;border-radius:99px;background:#ffffff1a;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--g),var(--m));border-radius:99px;transition:width .5s}
+#cnt{font-variant-numeric:tabular-nums;color:var(--mut);font-size:.85rem;white-space:nowrap}
+.hide-s{display:inline-flex}
+@media (max-width:760px){#part,.hide-s{display:none}.brand span{display:none}}
+</style>
+<header id="top">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#c4b5fd" stroke-width="1.6"/><circle cx="12" cy="12" r="5" fill="none" stroke="#c4b5fd" stroke-width="1.2"/><path d="M12 12 L19 5" stroke="#5cf2b0" stroke-width="2" stroke-linecap="round"/><circle cx="16.5" cy="8" r="1.6" fill="#ff5c8a"/></svg><span>Radar stratégique</span></div>
+  <div id="part">Introduction</div>
+  <span class="pill" id="who">Oscar</span>
+  <button class="pill" id="clock" title="Chronomètre : cliquer pour remettre à zéro">00:00</button>
+</header>
+
+<style>
+#deck{position:fixed;inset:0;z-index:1}
+.s{position:absolute;inset:3.6rem 0 4.2rem;padding:1.2rem max(5vw,16px);overflow-y:auto;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(1.4rem) scale(.985);transition:opacity .55s,transform .55s,visibility .55s}
+.s.cur{opacity:1;visibility:visible;transform:none}
+.w{margin:auto;width:100%;max-width:74rem}
+.kick{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--g);border:1px solid #ffd66b55;background:#ffd66b12;border-radius:99px;padding:.25rem .8rem;margin-bottom:1rem}
+.lead{font-size:1.2rem;color:var(--mut);max-width:58ch}
+.hint{font-size:.85rem;color:var(--mut);opacity:.85;margin-top:1rem}
+.g{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.g.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.tap{display:block;width:100%;text-align:left;cursor:pointer;position:relative;overflow:hidden;border-radius:1.1rem;padding:1.1rem 1.25rem;border:1px solid var(--line);background:linear-gradient(160deg,#ffffff1f,#ffffff08 60%,#a855f70f);box-shadow:inset 0 1px 0 #ffffff30,0 .9rem 2.2rem #0a002866;transition:transform .25s,border-color .25s,box-shadow .25s}
+.tap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff38 50%,transparent 65%);transform:translateX(-130%);transition:transform .9s}
+.tap:hover{transform:translateY(-3px);border-color:#ffffff40}
+.tap:hover::after,.tap.on::after{transform:translateX(130%)}
+.tap.on{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 2.4rem #ffd66b55,inset 0 1px 0 #ffffff40}
+.tap>b{display:flex;justify-content:space-between;gap:.8rem;font-size:1.12rem;line-height:1.3}
+.tap>b::after{content:"+";color:var(--g);font-weight:700;transition:transform .3s;flex:none}
+.tap.on>b::after{transform:rotate(45deg)}
+.tap .more{display:none;margin-top:.6rem;color:var(--mut);font-size:.98rem}
+.tap.on .more{display:block;animation:pop .45s}
+.tap .more strong{color:var(--ink)}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;border-radius:99px;padding:.12rem .6rem;margin-right:.35rem;color:#13052f}
+.tag.o{background:var(--o)}.tag.m{background:var(--m)}.tag.g{background:var(--g)}
+.box{border-radius:1.2rem;padding:1.2rem 1.4rem;border:1px solid var(--line);background:#ffffff0d}
+.box.o{border-color:#5cf2b088;background:linear-gradient(160deg,#5cf2b022,#5cf2b006)}
+.box.m{border-color:#ff5c8a88;background:linear-gradient(160deg,#ff5c8a22,#ff5c8a06)}
+.box h3{font-size:1.3rem}
+.note{display:none;margin-top:1.4rem;border:1px dashed #ffd66b88;border-radius:1rem;padding:.8rem 1rem;background:#13052fcc;font-size:.95rem;color:#fff3cf}
+.note::before{content:"À dire : ";font-weight:700;color:var(--g)}
+body.notes .note{display:block}
+</style>
+<main id="deck">
+
+<!-- 1 TITRE -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2rem;align-items:center}
+.hero h1{font-size:clamp(2rem,3.4rem,8vw);font-weight:800;background:linear-gradient(100deg,#fff 15%,#e9d5ff 35%,#fff 48%,#ffe9a8 58%,#fff 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+.names{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.names span{border-radius:99px;padding:.5rem 1.1rem;background:#ffffff14;border:1px solid var(--line);font-weight:600}
+.radar{width:100%;max-width:34rem;justify-self:center;aspect-ratio:1}
+.sweep{transform-origin:200px 200px;animation:spin 4.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pu 2.4s ease-out infinite}
+@keyframes pu{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.radar text{font:600 12px Inter,sans-serif;fill:#fff}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.radar{max-width:20rem}}
+</style>
+<section class="s" data-sp="Oscar &amp; Noah" data-pt="Titre">
+<div class="w hero">
+  <div>
+    <span class="kick">Exposé de management · 1re STMG</span>
+    <h1>Comment une entreprise repère-t-elle les menaces et les opportunités de son environnement ?</h1>
+    <p class="lead">Veille, PESTEL et matrice SWOT : allumer le radar de l'entreprise.</p>
+    <div class="names"><span>Oscar</span><span>Noah</span></div>
+    <p class="hint">Flèches ← → pour avancer · cliquez sur les éléments pour les révéler · touche N pour les notes</p>
+  </div>
+  <svg class="radar" viewBox="0 0 400 400" role="img" aria-label="Radar qui détecte des opportunités en vert et des menaces en rose">
+    <defs>
+      <radialGradient id="rg"><stop offset="0" stop-color="#7c3aed" stop-opacity=".55"/><stop offset="1" stop-color="#2e1065" stop-opacity=".15"/></radialGradient>
+      <linearGradient id="sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cf2b0" stop-opacity=".55"/><stop offset="1" stop-color="#5cf2b0" stop-opacity="0"/></linearGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#c4b5fd" stop-opacity=".15"/></linearGradient>
+    </defs>
+    <circle cx="200" cy="200" r="192" fill="url(#rg)" stroke="url(#rim)" stroke-width="3"/>
+    <g fill="none" stroke="#ffffff2e"><circle cx="200" cy="200" r="145"/><circle cx="200" cy="200" r="98"/><circle cx="200" cy="200" r="50"/><path d="M8 200H392M200 8V392"/></g>
+    <g class="sweep"><path d="M200 200 L200 8 A192 192 0 0 1 335.8 64.2 Z" fill="url(#sw)"/><path d="M200 200 L200 8" stroke="#5cf2b0" stroke-width="2.5"/></g>
+    <g><circle class="pulse" cx="276" cy="118" r="7" fill="none" stroke="#5cf2b0" stroke-width="2"/><circle cx="276" cy="118" r="7" fill="#5cf2b0"/><text x="290" y="114">Opportunité</text></g>
+    <g><circle class="pulse" cx="112" cy="132" r="7" fill="none" stroke="#ff5c8a" stroke-width="2" style="animation-delay:.8s"/><circle cx="112" cy="132" r="7" fill="#ff5c8a"/><text x="40" y="114">Menace</text></g>
+    <g><circle class="pulse" cx="292" cy="276" r="7" fill="none" stroke="#5cf2b0" stroke-width="2" style="animation-delay:1.4s"/><circle cx="292" cy="276" r="7" fill="#5cf2b0"/><text x="250" y="304">Nouvelle mode</text></g>
+    <g><circle class="pulse" cx="126" cy="290" r="7" fill="none" stroke="#ff5c8a" stroke-width="2" style="animation-delay:2s"/><circle cx="126" cy="290" r="7" fill="#ff5c8a"/><text x="70" y="318">Nouveau concurrent</text></g>
+    <circle cx="200" cy="200" r="10" fill="#fff"/><circle cx="200" cy="200" r="4" fill="#7c3aed"/>
+  </svg>
+</div>
+<aside class="note w">Bonjour, nous sommes Oscar et Noah. Notre exposé répond à une question : comment une entreprise repère les menaces et les opportunités autour d'elle. Le radar à l'écran, c'est l'image de tout l'exposé.</aside>
+</section>
+
+<!-- 2 SOMMAIRE -->
+<style>
+.toc{display:grid;gap:.8rem}
+.toc button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;text-align:left;cursor:pointer;border-radius:1rem;padding:1rem 1.2rem;border:1px solid var(--line);background:linear-gradient(90deg,#ffffff18,#ffffff05);transition:transform .25s,border-color .25s}
+.toc button:hover{transform:translateX(.4rem);border-color:var(--g)}
+.toc i{font-style:normal;font-family:var(--hd);font-size:1.5rem;color:var(--g);width:2.2rem}
+.toc b{font-size:1.15rem}.toc small{color:var(--mut)}
+.toc em{font-style:normal;font-size:.85rem;color:var(--mut)}
+</style>
+<section class="s" data-sp="Oscar" data-pt="Sommaire">
+<div class="w">
+  <h2>Notre plan</h2>
+  <div class="toc">
+    <button data-go="3"><i>I</i><span><b>L'entreprise dans son environnement</b><br><small>Menace, opportunité : de quoi parle-t-on ?</small></span><em>Oscar</em></button>
+    <button data-go="7"><i>II</i><span><b>Repérer : la veille</b><br><small>Le radar de l'entreprise</small></span><em>Noah</em></button>
+    <button data-go="12"><i>III</i><span><b>Analyser : PESTEL et 5 forces</b><br><small>Trier ce que le radar a capté</small></span><em>Oscar</em></button>
+    <button data-go="14"><i>IV</i><span><b>Décider : la matrice SWOT</b><br><small>Decathlon et Netflix en exemple</small></span><em>Noah</em></button>
+    <button data-go="19"><i>V</i><span><b>Limites, quiz et conclusion</b><br><small>Ce qu'il faut retenir</small></span><em>Oscar &amp; Noah</em></button>
+  </div>
+</div>
+<aside class="note w">Notre exposé suit le chemin d'une entreprise : d'abord comprendre son environnement, puis le surveiller, l'analyser, et enfin décider. On fera deux petits quiz avec vous.</aside>
+</section>
+
+<!-- 3 ACCROCHE -->
+<section class="s" data-sp="Oscar" data-pt="Introduction">
+<div class="w">
+  <span class="kick">Introduction</span>
+  <h2>Une énigme pour commencer</h2>
+  <p class="lead">Une entreprise invente une technologie révolutionnaire… puis fait faillite à cause de cette même technologie. Comment est-ce possible ?</p>
+  <div class="g two" style="margin-top:1.4rem">
+    <button class="tap"><b>Quelle est cette entreprise ?</b><span class="more"><strong>Kodak</strong>, le géant de la photo. Un de ses ingénieurs invente l'appareil photo numérique en 1975, mais l'entreprise ne mise pas dessus et dépose le bilan en 2012.</span></button>
+    <button class="tap"><b>Notre problématique</b><span class="more"><strong>Comment une entreprise repère-t-elle les menaces et les opportunités de son environnement ?</strong> Autrement dit : comment éviter de finir comme Kodak ?</span></button>
+  </div>
+</div>
+<aside class="note w">Demander à la classe : « À votre avis, quelle entreprise ? » puis cliquer. Kodak montre qu'il ne suffit pas d'avoir une bonne idée : il faut regarder ce qui change autour de soi.</aside>
+</section>
+
+<!-- 4 LEXIQUE -->
+<section class="s" data-sp="Oscar" data-pt="I · L'entreprise dans son environnement">
+<div class="w">
+  <span class="kick">Partie I · Les mots à connaître</span>
+  <h2>Six mots pour tout comprendre</h2>
+  <div class="g">
+    <button class="tap"><b>Environnement</b><span class="more">Tout ce qui est <strong>autour</strong> de l'entreprise et qu'elle ne contrôle pas : clients, concurrents, lois, économie, technologies, climat…</span></button>
+    <button class="tap"><b>Opportunité</b><span class="more">Un changement <strong>extérieur favorable</strong> : une chance à saisir pour gagner des clients ou de l'argent.</span></button>
+    <button class="tap"><b>Menace</b><span class="more">Un changement <strong>extérieur défavorable</strong> : un danger qui peut faire perdre des clients ou de l'argent.</span></button>
+    <button class="tap"><b>Veille</b><span class="more">Surveiller <strong>en permanence</strong> son environnement pour ne rien rater. C'est le radar de l'entreprise.</span></button>
+    <button class="tap"><b>Diagnostic stratégique</b><span class="more">Faire le point sur la situation de l'entreprise, à l'intérieur et à l'extérieur, comme un médecin qui fait un bilan de santé.</span></button>
+    <button class="tap"><b>Stratégie</b><span class="more">Les <strong>grandes décisions</strong> à long terme : quels produits, quels clients, quels marchés.</span></button>
+  </div>
+</div>
+<aside class="note w">Comme le sujet est nouveau, on commence par le vocabulaire. Cliquer sur chaque mot et l'expliquer avec ses propres mots.</aside>
+</section>
+
+<!-- 5 ENVIRONNEMENT -->
+<style>
+.env{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:2rem;align-items:center}
+.env svg{width:100%;max-width:30rem;justify-self:center}
+.env g[data-t]{cursor:pointer}
+.env g[data-t] circle{transition:fill .3s,stroke .3s}
+.env g[data-t].act circle{stroke:#ffd66b;stroke-width:4}
+.env text{font:700 15px Inter,sans-serif;fill:#fff;pointer-events:none}
+.pane{display:none}.pane.act{display:block;animation:pop .45s}
+.pane ul{margin:.6rem 0 0;padding-left:1.2rem}.pane li{margin:.35rem 0}
+@media (max-width:760px){.env{grid-template-columns:1fr}}
+</style>
+<section class="s" data-sp="Oscar" data-pt="I · L'entreprise dans son environnement">
+<div class="w">
+  <span class="kick">Partie I</span>
+  <h2>L'entreprise n'est jamais seule</h2>
+  <div class="env" data-tabs>
+    <svg viewBox="0 0 400 400" role="group" aria-label="Trois cercles : entreprise, micro-environnement, macro-environnement">
+      <g data-t="2" tabindex="0" role="button" aria-label="Macro-environnement"><circle cx="200" cy="200" r="190" fill="#7c3aed33" stroke="#c4b5fd66" stroke-width="2"/><text x="200" y="44" text-anchor="middle">Macro-environnement</text></g>
+      <g data-t="1" tabindex="0" role="button" aria-label="Micro-environnement"><circle cx="200" cy="200" r="128" fill="#a855f744" stroke="#e9d5ff77" stroke-width="2"/><text x="200" y="108" text-anchor="middle">Micro-environnement</text></g>
+      <g data-t="0" tabindex="0" role="button" aria-label="Entreprise" class="act"><circle cx="200" cy="200" r="62" fill="#ffd66b" fill-opacity=".9" stroke="#fff" stroke-width="2"/><text x="200" y="206" text-anchor="middle" style="fill:#13052f">Entreprise</text></g>
+    </svg>
+    <div class="box">
+      <div class="pane act" data-t="0"><h3>L'entreprise</h3><p>Ce qu'elle contrôle : ses salariés, ses machines, son argent, ses produits. C'est l'<strong>interne</strong>.</p></div>
+      <div class="pane" data-t="1"><h3>Le micro-environnement</h3><p>Les acteurs <strong>proches</strong>, avec qui elle est en contact direct :</p><ul><li>les clients</li><li>les concurrents</li><li>les fournisseurs</li><li>les partenaires (banques, distributeurs)</li></ul></div>
+      <div class="pane" data-t="2"><h3>Le macro-environnement</h3><p>Les grandes forces <strong>lointaines</strong> qui touchent toutes les entreprises :</p><ul><li>les lois et la politique</li><li>l'économie (prix, chômage)</li><li>la société (modes, âge de la population)</li><li>les technologies et l'écologie</li></ul></div>
+    </div>
+  </div>
+  <p class="hint">Cliquez sur les cercles, du centre vers l'extérieur.</p>
+</div>
+<aside class="note w">L'entreprise est au centre. Autour, le micro-environnement : ceux qu'elle connaît. Plus loin, le macro-environnement : des forces qu'elle subit. Les menaces et opportunités viennent de ces deux cercles extérieurs.</aside>
+</section>
+
+<!-- 6 MENACE OU OPPORTUNITE -->
+<section class="s" data-sp="Oscar" data-pt="I · L'entreprise dans son environnement">
+<div class="w">
+  <span class="kick">Partie I · Exemple</span>
+  <h2>Menace ou opportunité ?</h2>
+  <p class="lead">Imaginons la boulangerie en face du lycée. Pour chaque événement, devinez avant de cliquer.</p>
+  <div class="g two" style="margin:1.2rem 0">
+    <button class="tap"><b>Une chaîne de boulangeries ouvre à 50 mètres</b><span class="more"><span class="tag m">Menace</span>Un nouveau concurrent risque de lui prendre des clients.</span></button>
+    <button class="tap"><b>Le lycée accueille 300 élèves de plus</b><span class="more"><span class="tag o">Opportunité</span>Plus de clients potentiels juste en face.</span></button>
+    <button class="tap"><b>Le prix du beurre et de la farine augmente</b><span class="more"><span class="tag m">Menace</span>Ses coûts montent : soit elle gagne moins, soit elle augmente ses prix.</span></button>
+    <button class="tap"><b>Les élèves veulent manger plus sain</b><span class="more"><span class="tag o">Opportunité</span>…si elle s'adapte, par exemple avec des salades ou des sandwichs complets. Sinon, ça devient une menace.</span></button>
+  </div>
+  <div class="g two">
+    <div class="box o"><h3>Opportunité</h3><p>Un événement extérieur <strong>favorable</strong> qu'il faut saisir.</p></div>
+    <div class="box m"><h3>Menace</h3><p>Un événement extérieur <strong>défavorable</strong> qu'il faut anticiper.</p></div>
+  </div>
+</div>
+<aside class="note w">Faire participer la classe. Point important : l'entreprise ne décide pas de ces événements, ils viennent de l'extérieur. Elle peut seulement les repérer tôt et s'adapter.</aside>
+</section>
+
+<!-- 7 KODAK -->
+<style>
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;position:relative}
+.tl .tap>b{flex-direction:column;gap:.2rem}
+.tl .tap>b::after{position:absolute;right:1rem;top:1rem}
+.yr{font-family:var(--hd);font-size:1.9rem;color:var(--g)}
+</style>
+<section class="s" data-sp="Oscar" data-pt="I · L'entreprise dans son environnement">
+<div class="w">
+  <span class="kick">Partie I · Cas réel</span>
+  <h2>Kodak : la menace qu'on n'a pas voulu voir</h2>
+  <div class="tl">
+    <button class="tap"><b><span class="yr">1888</span>Le début</b><span class="more">Kodak lance un appareil photo pour le grand public. Elle devient le géant de la pellicule.</span></button>
+    <button class="tap"><b><span class="yr">1975</span>L'invention</b><span class="more">Steven Sasson, ingénieur chez Kodak, invente le premier appareil photo numérique.</span></button>
+    <button class="tap"><b><span class="yr">Le refus</span>La peur</b><span class="more">La direction ne veut pas le vendre : elle a peur de ne plus vendre de pellicules.</span></button>
+    <button class="tap"><b><span class="yr">1994</span>Trop tard</b><span class="more">Le premier appareil numérique grand public de Kodak arrive seulement 19 ans après l'invention.</span></button>
+    <button class="tap"><b><span class="yr">2012</span>La chute</b><span class="more">Dépassée par la concurrence du numérique, Kodak dépose le bilan.</span></button>
+  </div>
+  <div class="box m" style="margin-top:1.2rem"><p style="margin:0"><strong>Leçon :</strong> Kodak avait l'information, mais a mal analysé la menace. Repérer ne suffit pas : il faut aussi agir.</p></div>
+</div>
+<aside class="note w">Cliquer les dates une par une, comme une histoire. Fin de la partie I, je passe la parole à Noah qui va expliquer comment repérer ces changements.</aside>
+</section>
+
+<!-- 8 VEILLE -->
+<style>
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;counter-reset:f}
+.flow .tap{padding-top:2.6rem}
+.flow .tap::before{counter-increment:f;content:"Étape " counter(f);position:absolute;top:.9rem;left:1.25rem;font-size:.8rem;color:var(--g);font-weight:700}
+</style>
+<section class="s" data-sp="Noah" data-pt="II · Repérer : la veille">
+<div class="w">
+  <span class="kick">Partie II · Repérer</span>
+  <h2>La veille, le radar de l'entreprise</h2>
+  <p class="lead">La veille, c'est surveiller son environnement <strong>en continu</strong> : récolter des informations, les analyser, puis les transmettre aux personnes qui décident.</p>
+  <div class="flow" style="margin-top:1.2rem">
+    <button class="tap"><b>Cibler</b><span class="more">Choisir quoi surveiller : les concurrents ? les nouvelles lois ? les goûts des clients ?</span></button>
+    <button class="tap"><b>Collecter</b><span class="more">Rassembler les informations : presse, internet, salons, clients…</span></button>
+    <button class="tap"><b>Analyser</b><span class="more">Trier : est-ce important ? Est-ce une menace ou une opportunité ?</span></button>
+    <button class="tap"><b>Diffuser et décider</b><span class="more">Transmettre l'info à la direction pour qu'elle prenne les bonnes décisions.</span></button>
+  </div>
+</div>
+<aside class="note w">Comme la vigie en haut du mât d'un bateau : elle surveille l'horizon et prévient le capitaine. La veille ne s'arrête jamais, c'est un cycle.</aside>
+</section>
+
+<!-- 9 TYPES DE VEILLE -->
+<section class="s" data-sp="Noah" data-pt="II · Repérer : la veille">
+<div class="w">
+  <span class="kick">Partie II</span>
+  <h2>Quatre veilles principales</h2>
+  <div class="g two">
+    <button class="tap"><b>Veille concurrentielle</b><span class="more">Observer les <strong>concurrents</strong> : leurs prix, leurs nouveaux produits, leur publicité. <em>Ex. : la boulangerie regarde les prix de la chaîne d'en face.</em></span></button>
+    <button class="tap"><b>Veille commerciale</b><span class="more">Écouter les <strong>clients et fournisseurs</strong> : ce qu'ils veulent, ce qu'ils critiquent. <em>Ex. : lire les avis Google.</em></span></button>
+    <button class="tap"><b>Veille technologique</b><span class="more">Suivre les <strong>innovations</strong> qui peuvent changer le métier. <em>Ex. : l'arrivée du numérique pour Kodak.</em></span></button>
+    <button class="tap"><b>Veille juridique</b><span class="more">Surveiller les <strong>nouvelles lois</strong> et règles. <em>Ex. : l'interdiction des sacs plastiques dans les commerces.</em></span></button>
+  </div>
+  <p class="hint">Toutes ces veilles ensemble forment la <strong>veille stratégique</strong>.</p>
+</div>
+<aside class="note w">Chaque veille surveille une partie différente de l'environnement. Une grande entreprise peut avoir un service entier pour ça ; une petite entreprise le fait souvent elle-même.</aside>
+</section>
+
+<!-- 10 SOURCES D'INFO -->
+<section class="s" data-sp="Noah" data-pt="II · Repérer : la veille">
+<div class="w">
+  <span class="kick">Partie II · Concrètement</span>
+  <h2>Où l'entreprise trouve-t-elle l'information ?</h2>
+  <div class="g">
+    <button class="tap"><b>Presse et sites spécialisés</b><span class="more">Journaux économiques, magazines du secteur.</span></button>
+    <button class="tap"><b>Réseaux sociaux</b><span class="more">Voir les tendances et ce que disent les clients.</span></button>
+    <button class="tap"><b>Avis clients</b><span class="more">Google, Trustpilot, questionnaires de satisfaction.</span></button>
+    <button class="tap"><b>Salons professionnels</b><span class="more">Découvrir les nouveautés des concurrents et des fournisseurs.</span></button>
+    <button class="tap"><b>Vendeurs sur le terrain</b><span class="more">Ils entendent chaque jour ce que veulent les clients.</span></button>
+    <button class="tap"><b>Statistiques publiques</b><span class="more">Par exemple l'INSEE : population, prix, chômage.</span></button>
+    <button class="tap"><b>Alertes automatiques</b><span class="more">Des outils comme Google Alerts envoient un mail dès qu'un mot-clé apparaît sur internet.</span></button>
+    <button class="tap"><b>Sites des concurrents</b><span class="more">Leurs prix, leurs nouveaux produits, leurs offres d'emploi.</span></button>
+  </div>
+</div>
+<aside class="note w">Beaucoup de ces sources sont gratuites. Même une petite entreprise peut faire de la veille avec un téléphone et un peu de temps chaque semaine.</aside>
+</section>
+
+<!-- 11 SIGNAUX FAIBLES -->
+<section class="s" data-sp="Noah" data-pt="II · Repérer : la veille">
+<div class="w">
+  <span class="kick">Partie II · Aller plus loin</span>
+  <h2>Les signaux faibles</h2>
+  <p class="lead">Un signal faible, c'est une <strong>petite information</strong> qui annonce un <strong>grand changement</strong>. Celui qui le repère avant les autres prend de l'avance.</p>
+  <div class="g" style="margin-top:1.2rem">
+    <button class="tap"><b>Kodak, 1975</b><span class="more"><span class="tag m">Ignoré</span>Un prototype de la taille d'un grille-pain : personne n'y croit. C'était pourtant l'avenir.</span></button>
+    <button class="tap"><b>Netflix, années 2000</b><span class="more"><span class="tag o">Repéré</span>Internet devient plus rapide dans les foyers : regarder un film en ligne devient possible.</span></button>
+    <button class="tap"><b>Decathlon, années 2020</b><span class="more"><span class="tag o">Repéré</span>La seconde main devient normale : en 2022, 85 % des Français la connaissent déjà.</span></button>
+  </div>
+</div>
+<aside class="note w">Le plus difficile, c'est de faire la différence entre un vrai signal faible et une mode passagère. Après ce point, on fait un premier quiz.</aside>
+</section>
+
+<!-- 12 QUIZ 1 -->
+<style>
+.quiz{max-width:52rem}
+.qhead{display:flex;justify-content:space-between;gap:1rem;color:var(--mut);font-size:.9rem;margin-bottom:.6rem}
+.qq{font-family:var(--hd);font-size:1.45rem;line-height:1.25;margin:0 0 1rem}
+.opts{display:grid;gap:.7rem}
+.opt{text-align:left;cursor:pointer;border-radius:1rem;padding:.9rem 1.1rem;border:1px solid var(--line);background:#ffffff12;font-size:1.05rem;min-height:44px;transition:background .25s,border-color .25s,transform .2s}
+.opt:hover:not(:disabled){transform:translateX(.3rem);background:#ffffff22}
+.opt.ok{border-color:var(--o);background:#5cf2b033;box-shadow:0 0 1.6rem #5cf2b055}
+.opt.ko{border-color:var(--m);background:#ff5c8a33}
+.opt:disabled{cursor:default}
+.qx{margin-top:1rem;color:var(--mut);min-height:1.5em}
+.qnext{margin-top:1rem}
+.score{font-family:var(--hd);font-size:3rem;color:var(--g)}
+</style>
+<section class="s" data-sp="Noah" data-pt="Quiz 1">
+<div class="w">
+  <span class="kick">Quiz 1 · À vous de jouer</span>
+  <h2>Avez-vous bien suivi ?</h2>
+  <div class="quiz box" id="quiz1"></div>
+</div>
+<aside class="note w">Lire chaque question, laisser la classe répondre à voix haute, puis cliquer sur la réponse choisie par la majorité.</aside>
+</section>
+
+<!-- 13 PESTEL -->
+<style>
+.letters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem;margin-bottom:1rem}
+.letters button{cursor:pointer;border-radius:1rem;padding:.8rem .3rem;border:1px solid var(--line);background:linear-gradient(160deg,#ffffff1f,#ffffff06);text-align:center;transition:transform .25s,border-color .25s,box-shadow .25s}
+.letters button b{display:block;font-family:var(--hd);font-size:2.4rem;line-height:1}
+.letters button span{font-size:.8rem;color:var(--mut)}
+.letters button:hover{transform:translateY(-3px)}
+.letters button.act{border-color:var(--g);box-shadow:0 0 2rem #ffd66b55}
+.letters button.act b{color:var(--g)}
+@media (max-width:600px){.letters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="s" data-sp="Oscar" data-pt="III · Analyser : PESTEL et 5 forces">
+<div class="w" data-tabs>
+  <span class="kick">Partie III · Analyser le macro-environnement</span>
+  <h2>Le PESTEL : six familles à surveiller</h2>
+  <div class="letters">
+    <button data-t="p" class="act"><b>P</b><span>Politique</span></button>
+    <button data-t="e1"><b>E</b><span>Économique</span></button>
+    <button data-t="s"><b>S</b><span>Socioculturel</span></button>
+    <button data-t="t"><b>T</b><span>Technologique</span></button>
+    <button data-t="e2"><b>E</b><span>Écologique</span></button>
+    <button data-t="l"><b>L</b><span>Légal</span></button>
+  </div>
+  <div class="box">
+    <div class="pane act" data-t="p"><h3>Politique</h3><p>Les décisions de l'État : impôts, aides aux entreprises, accords avec d'autres pays, droits de douane.</p><p><span class="tag g">Decathlon</span>Une hausse des droits de douane sur les produits fabriqués en Asie augmenterait ses coûts.</p></div>
+    <div class="pane" data-t="e1"><h3>Économique</h3><p>La santé de l'économie : prix (inflation), chômage, pouvoir d'achat.</p><p><span class="tag g">Decathlon</span>Quand les prix montent, les familles cherchent moins cher : bon pour une enseigne aux prix bas.</p></div>
+    <div class="pane" data-t="s"><h3>Socioculturel</h3><p>Les modes de vie, les goûts, l'âge de la population.</p><p><span class="tag g">Decathlon</span>Plus de gens font du sport pour leur santé, et la seconde main devient normale.</p></div>
+    <div class="pane" data-t="t"><h3>Technologique</h3><p>Les innovations : internet, intelligence artificielle, nouveaux matériaux.</p><p><span class="tag g">Decathlon</span>La vente en ligne et les applications de sport changent la façon d'acheter.</p></div>
+    <div class="pane" data-t="e2"><h3>Écologique</h3><p>Le climat, la pollution, les attentes en matière de développement durable.</p><p><span class="tag g">Decathlon</span>Les clients veulent des produits qui durent et qu'on peut réparer.</p></div>
+    <div class="pane" data-t="l"><h3>Légal</h3><p>Les lois et les règles : droit du travail, normes de sécurité, lois anti-gaspillage.</p><p><span class="tag g">Decathlon</span>Les normes de sécurité sur les vélos ou les casques imposent des contrôles.</p></div>
+  </div>
+  <p class="hint">Astuce : PESTEL ne regarde que l'<strong>extérieur</strong>. Il sert à trouver les opportunités et les menaces.</p>
+</div>
+<aside class="note w">PESTEL, c'est une check-list pour ne rien oublier dans le grand cercle du macro-environnement. Cliquer chaque lettre et lire l'exemple Decathlon.</aside>
+</section>
+
+<!-- 14 PORTER -->
+<style>
+.porter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:". a ." "b c d" ". e .";gap:1rem}
+.porter .c{grid-area:c;border-color:var(--g)}
+@media (max-width:760px){.porter{grid-template-columns:1fr;grid-template-areas:"c" "a" "b" "d" "e"}}
+</style>
+<section class="s" data-sp="Oscar" data-pt="III · Analyser : PESTEL et 5 forces">
+<div class="w">
+  <span class="kick">Partie III · Analyser le micro-environnement</span>
+  <h2>Les 5 forces de Porter, version simple</h2>
+  <div class="porter">
+    <button class="tap" style="grid-area:a"><b>Nouveaux concurrents</b><span class="more">Est-il facile d'ouvrir le même commerce ? Si oui, c'est une menace.</span></button>
+    <button class="tap" style="grid-area:b"><b>Fournisseurs</b><span class="more">S'il n'y a qu'un seul fournisseur de farine, il peut imposer ses prix.</span></button>
+    <button class="tap c" style="grid-area:c"><b>Concurrents actuels</b><span class="more">Au centre : combien sont-ils, et à quel point se battent-ils sur les prix ?</span></button>
+    <button class="tap" style="grid-area:d"><b>Clients</b><span class="more">S'ils peuvent facilement aller ailleurs, ils ont du pouvoir sur l'entreprise.</span></button>
+    <button class="tap" style="grid-area:e"><b>Produits de remplacement</b><span class="more">D'autres produits qui répondent au même besoin : le streaming a remplacé le DVD.</span></button>
+  </div>
+  <p class="hint">Inventées par l'économiste Michael Porter, ces forces mesurent la pression que subit l'entreprise dans son secteur.</p>
+</div>
+<aside class="note w">PESTEL regarde le grand cercle, Porter regarde le cercle proche. Fin de la partie III : Noah va montrer comment tout rassembler dans un seul tableau.</aside>
+</section>
+
+<!-- 15 SWOT DEF -->
+<section class="s" data-sp="Noah" data-pt="IV · Décider : la matrice SWOT">
+<div class="w">
+  <span class="kick">Partie IV · Faire la synthèse</span>
+  <h2>Le SWOT : un tableau pour tout résumer</h2>
+  <p class="lead">Le SWOT rassemble en un seul tableau ce qu'on sait de l'entreprise (l'intérieur) et de son environnement (l'extérieur). Il est né aux États-Unis dans les années 1960.</p>
+  <div class="g" style="margin-top:1.2rem">
+    <button class="tap"><b>S · Strengths</b><span class="more"><strong>Forces</strong> : ce que l'entreprise fait bien.</span></button>
+    <button class="tap"><b>W · Weaknesses</b><span class="more"><strong>Faiblesses</strong> : ce qu'elle fait moins bien.</span></button>
+    <button class="tap"><b>O · Opportunities</b><span class="more"><strong>Opportunités</strong> : les chances extérieures.</span></button>
+    <button class="tap"><b>T · Threats</b><span class="more"><strong>Menaces</strong> : les dangers extérieurs.</span></button>
+  </div>
+  <p class="hint">En français, on l'appelle aussi la matrice FFOM (Forces, Faiblesses, Opportunités, Menaces).</p>
+</div>
+<aside class="note w">Le SWOT, c'est le résultat final de tout ce qu'on a vu : la veille et le PESTEL remplissent les cases O et T.</aside>
+</section>
+
+<!-- 16 SWOT MATRICE -->
+<style>
+.mx{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:.8rem;align-items:stretch}
+.ax{display:grid;place-items:center;color:var(--mut);font-size:.85rem;font-weight:600}
+.ax.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.q{min-height:9rem}
+.q .L{font-family:var(--hd);font-size:2.6rem;line-height:1;display:block;margin-bottom:.3rem}
+.q.pos .L{color:var(--o)}.q.neg .L{color:var(--m)}
+.q>b{flex-wrap:wrap}
+</style>
+<section class="s" data-sp="Noah" data-pt="IV · Décider : la matrice SWOT">
+<div class="w">
+  <span class="kick">Partie IV · La matrice</span>
+  <h2>Deux questions, quatre cases</h2>
+  <div class="mx">
+    <span></span><span class="ax">Positif pour l'entreprise</span><span class="ax">Négatif pour l'entreprise</span>
+    <span class="ax v">Interne : on le contrôle</span>
+    <button class="tap q pos"><b><span><span class="L">S</span>Forces</span></b><span class="more">Question à se poser : « Qu'est-ce qu'on fait mieux que les autres ? »</span></button>
+    <button class="tap q neg"><b><span><span class="L">W</span>Faiblesses</span></b><span class="more">« Qu'est-ce que nos clients nous reprochent ? »</span></button>
+    <span class="ax v">Externe : on le subit</span>
+    <button class="tap q pos"><b><span><span class="L">O</span>Opportunités</span></b><span class="more">« Quels changements pourraient nous aider ? » Les réponses viennent de la veille et du PESTEL.</span></button>
+    <button class="tap q neg"><b><span><span class="L">T</span>Menaces</span></b><span class="more">« Quels changements pourraient nous nuire ? » Les réponses viennent aussi de la veille.</span></button>
+  </div>
+</div>
+<aside class="note w">Ligne du haut : l'intérieur de l'entreprise. Ligne du bas : l'extérieur, notre sujet. Colonne verte : positif, colonne rose : négatif.</aside>
+</section>
+
+<!-- 17 SWOT DECATHLON -->
+<style>
+.sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.sw .box{padding:1rem}
+.sw h3{font-size:1.05rem;margin-bottom:.6rem}
+.sw .tap{padding:.7rem .9rem;margin-top:.5rem;border-radius:.8rem}
+.sw .tap>b{font-size:1rem}
+@media (max-width:700px){.sw{grid-template-columns:1fr}}
+.src{font-size:.8rem;color:var(--mut);margin-top:.8rem}
+</style>
+<section class="s" data-sp="Noah" data-pt="IV · Décider : la matrice SWOT">
+<div class="w">
+  <span class="kick">Partie IV · Exemple 1</span>
+  <h2>Le SWOT de Decathlon</h2>
+  <div class="sw">
+    <div class="box o"><h3>Forces</h3>
+      <button class="tap"><b>Des prix accessibles</b><span class="more">Du sport pour tous les budgets.</span></button>
+      <button class="tap"><b>Ses propres marques</b><span class="more">Elle conçoit elle-même beaucoup de ses produits.</span></button>
+    </div>
+    <div class="box m"><h3>Faiblesses</h3>
+      <button class="tap"><b>Une image « premier prix »</b><span class="more">Moins prestigieuse que les grandes marques pour les sportifs confirmés.</span></button>
+      <button class="tap"><b>Une production souvent lointaine</b><span class="more">Des produits fabriqués loin et transportés sur de longues distances.</span></button>
+    </div>
+    <div class="box o"><h3>Opportunités</h3>
+      <button class="tap"><b>Le succès de la seconde main</b><span class="more">Les clients veulent consommer de façon plus durable.</span></button>
+      <button class="tap"><b>Le sport-santé</b><span class="more">De plus en plus de gens font du sport pour leur bien-être.</span></button>
+    </div>
+    <div class="box m"><h3>Menaces</h3>
+      <button class="tap"><b>Les géants du e-commerce</b><span class="more">Des sites en ligne qui vendent aussi du sport, parfois moins cher.</span></button>
+      <button class="tap"><b>La baisse du pouvoir d'achat</b><span class="more">Quand tout augmente, les familles réduisent leurs achats.</span></button>
+    </div>
+  </div>
+  <button class="tap" style="margin-top:1rem"><b>Et alors, qu'a fait Decathlon ?</b><span class="more">Elle a saisi l'opportunité : <strong>location, reprise, seconde vie et réparation</strong> de matériel. La location est déployée en Europe depuis 2020, et l'enseigne vise 5 % de son chiffre d'affaires avec la seconde vie et autant avec la location d'ici 2026.</span></button>
+  <p class="src">Exemple simplifié pour l'exposé, à partir des sources citées à la fin.</p>
+</div>
+<aside class="note w">On voit le lien : la veille a repéré l'opportunité de la seconde main, le SWOT l'a placée dans la bonne case, et l'entreprise a décidé d'agir.</aside>
+</section>
+
+<!-- 18 NETFLIX -->
+<section class="s" data-sp="Noah" data-pt="IV · Décider : la matrice SWOT">
+<div class="w">
+  <span class="kick">Partie IV · Exemple 2</span>
+  <h2>Netflix : l'opportunité saisie à temps</h2>
+  <div class="tl">
+    <button class="tap"><b><span class="yr">1997</span>Location de DVD</b><span class="more">Netflix naît en Californie : on commande un DVD sur internet et on le reçoit par la poste.</span></button>
+    <button class="tap"><b><span class="yr">1999</span>L'abonnement</b><span class="more">Un prix fixe chaque mois, sans payer à chaque location.</span></button>
+    <button class="tap"><b><span class="yr">2004</span>La menace</b><span class="more">Blockbuster, le géant des vidéoclubs, lance à son tour la location en ligne.</span></button>
+    <button class="tap"><b><span class="yr">2007</span>Le virage</b><span class="more">Netflix lance le streaming : regarder un film directement sur internet.</span></button>
+    <button class="tap"><b><span class="yr">2009</span>La preuve</b><span class="more">Les films regardés en streaming dépassent déjà les envois de DVD.</span></button>
+  </div>
+  <div class="box o" style="margin-top:1.2rem"><p style="margin:0"><strong>Kodak contre Netflix :</strong> les deux ont vu arriver la technologie. Kodak a protégé son ancien produit, Netflix a accepté de remplacer le sien.</p></div>
+</div>
+<aside class="note w">Netflix a repéré une opportunité (internet plus rapide) et une menace (Blockbuster en ligne). Plutôt que d'attendre, elle a changé de modèle.</aside>
+</section>
+
+<!-- 19 SWOT -> ACTION -->
+<section class="s" data-sp="Noah" data-pt="IV · Décider : la matrice SWOT">
+<div class="w">
+  <span class="kick">Partie IV · Du tableau à l'action</span>
+  <h2>Croiser les cases pour décider</h2>
+  <div class="g two">
+    <button class="tap"><b>Force + Opportunité : foncer</b><span class="more">Utiliser ses forces pour saisir la chance. <em>Netflix maîtrise internet → elle lance le streaming.</em></span></button>
+    <button class="tap"><b>Faiblesse + Opportunité : s'améliorer</b><span class="more">Corriger un point faible pour profiter de la chance. <em>Une boulangerie sans offre saine crée un menu « healthy ».</em></span></button>
+    <button class="tap"><b>Force + Menace : se défendre</b><span class="more">S'appuyer sur ses forces pour résister. <em>Decathlon mise sur ses prix bas face aux sites en ligne.</em></span></button>
+    <button class="tap"><b>Faiblesse + Menace : éviter le danger</b><span class="more">La situation la plus risquée : il faut réagir vite, ou parfois abandonner une activité. <em>C'est l'erreur de Kodak.</em></span></button>
+  </div>
+</div>
+<aside class="note w">Le SWOT n'est pas un simple tableau à remplir : il sert à choisir une stratégie. Fin de la partie IV, on passe aux limites.</aside>
+</section>
+
+<!-- 20 LIMITES -->
+<section class="s" data-sp="Oscar &amp; Noah" data-pt="V · Limites et conclusion">
+<div class="w">
+  <span class="kick">Partie V · Prendre du recul</span>
+  <h2>Les limites de ces outils</h2>
+  <div class="g two">
+    <button class="tap"><b>Une photo à un instant donné</b><span class="more">L'environnement change vite : un SWOT doit être refait régulièrement.</span></button>
+    <button class="tap"><b>C'est subjectif</b><span class="more">Selon qui le remplit, une même info peut être classée en menace ou en opportunité.</span></button>
+    <button class="tap"><b>Trop d'informations</b><span class="more">Avec internet, on reçoit énormément d'infos : le plus dur, c'est de trier.</span></button>
+    <button class="tap"><b>Repérer ne suffit pas</b><span class="more">Kodak l'a prouvé : il faut aussi avoir le courage de changer.</span></button>
+  </div>
+</div>
+<aside class="note w">Oscar présente les deux premières limites, Noah les deux suivantes. Puis on lance le deuxième quiz.</aside>
+</section>
+
+<!-- 21 QUIZ 2 -->
+<section class="s" data-sp="Oscar &amp; Noah" data-pt="Quiz 2">
+<div class="w">
+  <span class="kick">Quiz 2 · Le grand final</span>
+  <h2>Êtes-vous devenus des experts ?</h2>
+  <div class="quiz box" id="quiz2"></div>
+</div>
+<aside class="note w">Chacun lit une question à tour de rôle. Annoncer le score de la classe à la fin.</aside>
+</section>
+
+<!-- 22 CONCLUSION -->
+<style>
+.steps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:.8rem;align-items:center}
+.steps .ar{font-size:2rem;color:var(--g)}
+@media (max-width:760px){.steps{grid-template-columns:1fr}.steps .ar{transform:rotate(90deg);justify-self:center}}
+</style>
+<section class="s" data-sp="Oscar &amp; Noah" data-pt="V · Limites et conclusion">
+<div class="w">
+  <span class="kick">Conclusion</span>
+  <h2>Repérer, analyser, décider</h2>
+  <div class="steps">
+    <button class="tap"><b>Repérer</b><span class="more">Grâce à la <strong>veille</strong> : concurrentielle, commerciale, technologique, juridique.</span></button>
+    <span class="ar" aria-hidden="true">→</span>
+    <button class="tap"><b>Analyser</b><span class="more">Avec le <strong>PESTEL</strong> (le grand cercle) et les <strong>5 forces</strong> (le cercle proche).</span></button>
+    <span class="ar" aria-hidden="true">→</span>
+    <button class="tap"><b>Décider</b><span class="more">Avec le <strong>SWOT</strong>, qui croise l'intérieur et l'extérieur pour choisir une stratégie.</span></button>
+  </div>
+  <div class="box" style="margin-top:1.4rem"><p class="lead" style="margin:0">Une entreprise qui garde son radar allumé, comme Netflix ou Decathlon, transforme les changements en opportunités. Celle qui l'éteint, comme Kodak, les subit.</p></div>
+</div>
+<aside class="note w">Répondre à la problématique en une phrase : l'entreprise repère grâce à la veille, analyse avec PESTEL et Porter, et décide grâce au SWOT.</aside>
+</section>
+
+<!-- 23 MERCI -->
+<section class="s" data-sp="Oscar &amp; Noah" data-pt="Merci">
+<div class="w" style="text-align:center">
+  <h1 style="font-size:clamp(2.4rem,4.4rem,12vw);font-weight:800;background:linear-gradient(100deg,#fff 15%,#e9d5ff 35%,#fff 48%,#ffe9a8 58%,#fff 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite">Merci !</h1>
+  <p class="lead" style="margin:0 auto 1.4rem">Avez-vous des questions ?</p>
+  <div class="names" style="justify-content:center"><span>Oscar</span><span>Noah</span></div>
+</div>
+<aside class="note w">Remercier la classe et le professeur, puis répondre aux questions.</aside>
+</section>
+
+<!-- 24 SOURCES -->
+<style>
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.6rem 2rem}
+.srcs a{display:block;padding:.55rem 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.srcs a small{display:block;color:var(--mut)}
+.srcs a:hover{color:var(--g)}
+</style>
+<section class="s" data-sp="Oscar &amp; Noah" data-pt="Sources">
+<div class="w">
+  <h2>Nos sources</h2>
+  <div class="srcs">
+    <a href="https://www.digischool.fr/cours/swot-definition" target="_blank" rel="noopener">SWOT : définition<small>Digischool</small></a>
+    <a href="https://www.blogdumoderateur.com/analyse-swot-definition-exemple/" target="_blank" rel="noopener">Analyse SWOT : définition et exemple<small>Blog du Modérateur</small></a>
+    <a href="https://blog.hubspot.fr/sales/analyse-pestel" target="_blank" rel="noopener">L'analyse PESTEL<small>HubSpot</small></a>
+    <a href="https://www.pipedrive.com/fr/blog/analyse-pestel" target="_blank" rel="noopener">Qu'est-ce que l'analyse PESTEL ?<small>Pipedrive</small></a>
+    <a href="https://www.pipedrive.com/fr/blog/veille-informationnelle" target="_blank" rel="noopener">Tout comprendre sur la veille informationnelle<small>Pipedrive</small></a>
+    <a href="https://www.nomadeducation.fr/revisions/bts-communication-2e-annee-lb19b483/mise-en-oeuvre-de-la-veille-cyc2a578" target="_blank" rel="noopener">Mise en œuvre de la veille<small>Nomad Education</small></a>
+    <a href="https://www.slate.fr/story/105513/appareil-photo-electronique-kodak-sasson" target="_blank" rel="noopener">Le premier appareil photo numérique et Kodak<small>Slate</small></a>
+    <a href="https://www.generation-nt.com/actualites/kodak-faillite-photo-dette-histoire-2061277" target="_blank" rel="noopener">Kodak, de l'invention à la faillite<small>Génération NT</small></a>
+    <a href="https://phototrend.fr/2020/12/kodak-ascension-chute-empire-photo/" target="_blank" rel="noopener">Kodak, de l'ascension à la chute<small>Phototrend</small></a>
+    <a href="https://www.presse-citron.net/entreprise-echec-mastodonte-hollywood-8-dates-cles-marque-histoire-netflix/" target="_blank" rel="noopener">8 dates clés de l'histoire de Netflix<small>Presse-citron</small></a>
+    <a href="https://www.zippia.com/netflix-careers-8010/history" target="_blank" rel="noopener">Netflix history<small>Zippia</small></a>
+    <a href="https://en.wikipedia.org/wiki/Timeline_of_Netflix" target="_blank" rel="noopener">Timeline of Netflix<small>Wikipedia</small></a>
+    <a href="https://www.decathlon.fr/circularity" target="_blank" rel="noopener">Circularité : location, reprise, réparation<small>Decathlon</small></a>
+    <a href="https://www.lsa-conso.fr/on-construit-le-chassis-pour-deployer-chez-decathlon-une-offre-de-location-au-niveau-mondial,424866" target="_blank" rel="noopener">La location chez Decathlon<small>LSA</small></a>
+    <a href="https://www.boursorama.com/conso/actualites/la-location-d-equipements-permet-de-reduire-le-cout-des-activites-sportives-32f58065733cd7bbdeba2ad0289eabf1" target="_blank" rel="noopener">La location d'équipements sportifs<small>Boursorama</small></a>
+    <a href="https://conseilsport.decathlon.fr/reprise-troc-location-nouvelles-tendances-sportives-plus-durables" target="_blank" rel="noopener">Reprise, troc, location : les tendances<small>Decathlon Conseil Sport</small></a>
+  </div>
+  <p class="src">Les SWOT de Decathlon et Netflix, ainsi que l'exemple de la boulangerie, sont des simplifications à but pédagogique.</p>
+</div>
+</section>
+
+</main>
+
+<footer id="bot">
+  <button class="nb" id="prev" aria-label="Diapo précédente">←</button>
+  <button class="nb hide-s" id="tocb" title="Sommaire">☰</button>
+  <div id="prog" aria-hidden="true"><div id="bar"></div></div>
+  <span id="cnt">1 / 24</span>
+  <button class="pill hide-s" id="notesb" title="Afficher les notes (N)">Notes</button>
+  <button class="pill hide-s" id="fsb" title="Plein écran (F)">Plein écran</button>
+  <button class="pill hide-s" id="privb">Confidentialité</button>
+  <button class="nb go" id="next" aria-label="Diapo suivante">→</button>
+</footer>
+
+<style>
+#ck{position:fixed;z-index:20;left:50%;bottom:5rem;transform:translateX(-50%);width:min(44rem,calc(100% - 32px));border-radius:1.3rem;padding:1.2rem 1.4rem;background:linear-gradient(160deg,#2a1060f2,#1a0844f5);border:1px solid #c4b5fd66;box-shadow:0 1.5rem 4rem #000a,0 0 3rem #8b5cf655;display:none;animation:pop .5s}
+#ck.show{display:block}
+#ck h3{font-size:1.1rem;margin-bottom:.4rem}
+#ck p{font-size:.95rem;color:var(--mut);max-width:none}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.btn{cursor:pointer;min-height:44px;border-radius:99px;padding:.5rem 1.2rem;border:1px solid var(--line);background:#ffffff14;font-weight:600}
+.btn.p{background:linear-gradient(135deg,#a78bfa,#7c3aed);border-color:#c4b5fd}
+#pv{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#0b0220cc;padding:16px}
+#pv.show{display:grid}
+#pv .in{width:min(48rem,100%);max-height:86vh;overflow-y:auto;border-radius:1.3rem;padding:1.6rem;background:linear-gradient(160deg,#25105a,#160638);border:1px solid #c4b5fd55;animation:pop .4s}
+#pv h3{font-size:1.05rem;margin:1.2rem 0 .4rem;color:var(--g)}
+#pv p,#pv li{color:var(--mut);font-size:.95rem}
+</style>
+<div id="ck" role="dialog" aria-labelledby="ckt">
+  <h3 id="ckt">Cookies et confidentialité</h3>
+  <p>Ce site ne contient <strong>aucun cookie publicitaire ni outil de mesure d'audience</strong>. Si vous acceptez, il mémorise seulement votre choix dans votre navigateur. Si vous refusez, rien n'est enregistré.</p>
+  <div class="row"><button class="btn p" id="ckyes">Accepter</button><button class="btn" id="ckno">Refuser</button><button class="btn" id="ckmore">Lire la politique de confidentialité</button></div>
+</div>
+
+<div id="pv" role="dialog" aria-modal="true" aria-labelledby="pvt">
+  <div class="in">
+    <h2 id="pvt" style="font-size:1.6rem">Politique de confidentialité</h2>
+    <p>Dernière mise à jour : décembre 2026.</p>
+    <h3>Qui sommes-nous ?</h3>
+    <p>Ce site est un projet scolaire réalisé par Oscar et Noah, élèves de 1re STMG, pour un exposé de management. Il n'a aucun but commercial.</p>
+    <h3>Quelles données collectons-nous ?</h3>
+    <p>Aucune. Nous ne demandons ni nom, ni adresse e-mail, ni aucune information personnelle. Le site n'utilise ni publicité, ni outil de statistiques, ni réseau social intégré.</p>
+    <h3>Cookies et stockage local</h3>
+    <ul>
+      <li>Si vous cliquez sur « Accepter », votre choix est enregistré dans le stockage local de votre navigateur (pas envoyé à un serveur) pour ne plus afficher la bannière.</li>
+      <li>Si vous cliquez sur « Refuser », rien n'est enregistré et la bannière réapparaîtra à la prochaine visite.</li>
+      <li>Les polices d'écriture sont chargées depuis Google Fonts, qui reçoit alors des données techniques comme votre adresse IP.</li>
+    </ul>
+    <h3>Hébergement et sécurité</h3>
+    <p>Le site est hébergé gratuitement par GitHub Pages (GitHub, Inc.) et servi en <strong>HTTPS</strong> : les échanges entre votre navigateur et le site sont chiffrés. GitHub peut enregistrer des données techniques de connexion, comme l'adresse IP, pour la sécurité du service, selon sa propre politique de confidentialité.</p>
+    <h3>Vos droits</h3>
+    <p>Conformément au RGPD, vous pouvez à tout moment effacer le choix enregistré en vidant les données de site de votre navigateur, ou en cliquant ci-dessous.</p>
+    <div class="row"><button class="btn" id="pvreset">Effacer mon choix de cookies</button><button class="btn p" id="pvclose">Fermer</button></div>
+  </div>
+</div>
+
+<script>
+{
+const S=[...document.querySelectorAll('.s')],N=S.length;
+const $=i=>document.getElementById(i);
+let cur=0,t0=null;
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+function show(n){
+  n=Math.max(0,Math.min(N-1,n));
+  S[cur].classList.remove('cur');cur=n;S[cur].classList.add('cur');
+  $('bar').style.width=(cur/(N-1)*100)+'%';
+  $('cnt').textContent=(cur+1)+' / '+N;
+  $('who').textContent=S[cur].dataset.sp;
+  $('part').textContent=S[cur].dataset.pt;
+  if(cur>0&&t0===null)t0=Date.now();
+  if(location.hash!=='#d'+(cur+1))location.hash='d'+(cur+1);
+}
+const go=d=>show(cur+d);
+
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('tocb').onclick=()=>show(1);
+$('notesb').onclick=()=>document.body.classList.toggle('notes');
+function fs(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('fsb').onclick=fs;
+
+addEventListener('keydown',e=>{
+  if($('pv').classList.contains('show')){if(e.key==='Escape')closePv();return}
+  const tg=e.target,ia=tg.closest&&tg.closest('button,[tabindex]');
+  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+  else if(e.key===' '&&!ia){e.preventDefault();go(1)}
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(N-1);
+  else if(e.key==='n'||e.key==='N')document.body.classList.toggle('notes');
+  else if(e.key==='f'||e.key==='F')fs();
+  else if((e.key==='Enter'||e.key===' ')&&tg.matches&&tg.matches('g[data-t]')){e.preventDefault();tg.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+
+let tx=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70)go(dx<0?1:-1)},{passive:true});
+
+addEventListener('hashchange',()=>{const m=/^#d(\d+)$/.exec(location.hash);if(m&&+m[1]-1!==cur)show(+m[1]-1)});
+
+document.addEventListener('click',e=>{
+  const tp=e.target.closest('.tap');if(tp){tp.classList.toggle('on');return}
+  const gt=e.target.closest('[data-go]');if(gt){show(+gt.dataset.go);return}
+  const tr=e.target.closest('[data-tabs] [data-t]:not(.pane)');
+  if(tr){const box=tr.closest('[data-tabs]'),k=tr.getAttribute('data-t');
+    box.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('act',x.getAttribute('data-t')===k))}
+});
+
+/* chrono */
+setInterval(()=>{const c=$('clock');if(t0===null){c.textContent='00:00';return}
+  const s=Math.floor((Date.now()-t0)/1000),m=Math.floor(s/60);
+  c.textContent=String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  c.className='pill'+(m>=20?' over':m>=15?' late':'')},1000);
+$('clock').onclick=()=>{t0=Date.now()};
+
+/* quiz */
+const Q1=[
+ {q:"Une opportunité, c'est…",o:["Un changement extérieur favorable à l'entreprise","Un point fort à l'intérieur de l'entreprise","Un problème à l'intérieur de l'entreprise","Un nouveau concurrent"],a:0,x:"Une opportunité vient de l'extérieur et peut aider l'entreprise."},
+ {q:"Une nouvelle loi interdit les sacs plastiques. Pour un fabricant de sacs plastiques, c'est…",o:["Une opportunité","Une menace","Une force","Une faiblesse"],a:1,x:"C'est un changement extérieur (légal) défavorable : une menace. Pour un fabricant de sacs en tissu, ce serait une opportunité !"},
+ {q:"Observer les prix et les nouveaux produits des concurrents, c'est la veille…",o:["Technologique","Juridique","Concurrentielle","Commerciale"],a:2,x:"La veille concurrentielle surveille les concurrents."},
+ {q:"En quelle année un ingénieur de Kodak a-t-il inventé l'appareil photo numérique ?",o:["1888","1975","1994","2012"],a:1,x:"En 1975 ! Mais Kodak a attendu 1994 pour vendre son premier modèle grand public."}
+];
+const Q2=[
+ {q:"Que veut dire le « O » de SWOT ?",o:["Objectifs","Organisation","Opportunities (opportunités)","Offre"],a:2,x:"Strengths, Weaknesses, Opportunities, Threats."},
+ {q:"Dans le SWOT, les forces et les faiblesses concernent…",o:["L'intérieur de l'entreprise","L'environnement extérieur","Seulement les concurrents","Seulement les clients"],a:0,x:"Forces et faiblesses = interne. Opportunités et menaces = externe."},
+ {q:"Dans PESTEL, que signifie le « T » ?",o:["Travail","Technologique","Transport","Territoire"],a:1,x:"T comme Technologique : internet, IA, nouveaux matériaux…"},
+ {q:"Pourquoi Netflix a-t-il lancé le streaming en 2007 ?",o:["Une loi l'y obligeait","Il avait repéré l'opportunité d'un internet plus rapide","Il n'avait plus de DVD","Kodak le lui a conseillé"],a:1,x:"Netflix a repéré le changement technologique et l'a transformé en opportunité."},
+ {q:"Force + Opportunité : quelle stratégie ?",o:["Abandonner l'activité","Attendre et ne rien changer","Foncer : utiliser ses forces pour saisir la chance","Baisser tous les prix"],a:2,x:"C'est la situation idéale : on fonce !"}
+];
+function quiz(el,Q){
+  let i=0,sc=0;
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function draw(){
+    if(i>=Q.length){
+      el.innerHTML='<p class="qq">Score de la classe</p><div class="score">'+sc+' / '+Q.length+'</div><p class="qx">'+(sc===Q.length?'Parfait, vous êtes prêts pour la vraie vie !':sc>=Q.length/2?'Bien joué, presque parfait !':'Pas mal, on révise et ça ira !')+'</p><button class="btn qnext" data-r>Recommencer</button>';
+      el.querySelector('[data-r]').onclick=()=>{i=0;sc=0;draw()};return}
+    const q=Q[i];
+    el.innerHTML='<div class="qhead"><span>Question '+(i+1)+' sur '+Q.length+'</span><span>Score : '+sc+'</span></div><p class="qq">'+esc(q.q)+'</p><div class="opts">'+q.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div><p class="qx"></p>';
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const k=+b.dataset.k,bs=el.querySelectorAll('.opt');
+      bs.forEach(x=>x.disabled=true);bs[q.a].classList.add('ok');
+      if(k===q.a)sc++;else b.classList.add('ko');
+      el.querySelector('.qx').textContent=(k===q.a?'Bonne réponse ! ':'Raté… ')+q.x;
+      const nx=document.createElement('button');nx.className='btn p qnext';nx.textContent=i<Q.length-1?'Question suivante →':'Voir le score';
+      nx.onclick=()=>{i++;draw()};el.appendChild(nx);
+    });
+  }
+  draw();
+}
+quiz($('quiz1'),Q1);quiz($('quiz2'),Q2);
+
+/* cookies + confidentialité */
+const ck=$('ck'),pv=$('pv');
+if(!store.get('radar-consent'))ck.classList.add('show');
+$('ckyes').onclick=()=>{store.set('radar-consent','ok');ck.classList.remove('show')};
+$('ckno').onclick=()=>{ck.classList.remove('show')};
+function openPv(){pv.classList.add('show');$('pvclose').focus()}
+function closePv(){pv.classList.remove('show')}
+$('ckmore').onclick=openPv;$('privb').onclick=openPv;$('pvclose').onclick=closePv;
+pv.onclick=e=>{if(e.target===pv)closePv()};
+$('pvreset').onclick=()=>{store.del('radar-consent');closePv();ck.classList.add('show')};
+
+const m=/^#d(\d+)$/.exec(location.hash);
+S[0].classList.add('cur');show(m?+m[1]-1:0);
+}
+</script>
+</body>
+</html>
